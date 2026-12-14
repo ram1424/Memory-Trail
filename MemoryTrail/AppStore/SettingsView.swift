@@ -448,3 +448,121 @@ private struct AppStoreActivityExport: Encodable {
         }
     }
 }
+
+
+#if APP_STORE_EDITION
+enum MemoryTrailHistoryClearRange: Identifiable {
+    case lastWeek
+    case lastMonth
+    case all
+
+    var id: String { title }
+
+    var title: String {
+        switch self {
+        case .lastWeek: "Last 7 Days"
+        case .lastMonth: "Last 30 Days"
+        case .all: "All History"
+        }
+    }
+
+    var buttonTitle: String {
+        switch self {
+        case .lastWeek: "Last Week"
+        case .lastMonth: "Last Month"
+        case .all: "All History"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .lastWeek: "calendar.badge.minus"
+        case .lastMonth: "calendar"
+        case .all: "trash.fill"
+        }
+    }
+
+    var cutoffDate: Date? {
+        let calendar = Calendar.current
+        switch self {
+        case .lastWeek:
+            return calendar.date(byAdding: .day, value: -7, to: Date())
+        case .lastMonth:
+            return calendar.date(byAdding: .day, value: -30, to: Date())
+        case .all:
+            return nil
+        }
+    }
+
+    var confirmationMessage: String {
+        switch self {
+        case .lastWeek:
+            "This permanently deletes all locally stored activity from the last 7 days."
+        case .lastMonth:
+            "This permanently deletes all locally stored activity from the last 30 days."
+        case .all:
+            "This permanently deletes all locally stored Memory Trails history."
+        }
+    }
+
+    var dialogTitle: String {
+        switch self {
+        case .lastWeek: "Clear Last Week?"
+        case .lastMonth: "Clear Last Month?"
+        case .all: "Clear All History?"
+        }
+    }
+
+    var actionTitle: String {
+        switch self {
+        case .lastWeek: "Clear Last Week"
+        case .lastMonth: "Clear Last Month"
+        case .all: "Clear All History"
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .lastWeek: .blue
+        case .lastMonth: .indigo
+        case .all: .red
+        }
+    }
+}
+
+struct MemoryTrailHistoryClearSheet: View {
+    let range: MemoryTrailHistoryClearRange
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: range.symbol)
+                .font(.system(size: 38, weight: .semibold))
+                .foregroundStyle(range.accent)
+
+            Text(range.dialogTitle)
+                .font(.system(size: 27, weight: .bold, design: .rounded))
+
+            Text(range.confirmationMessage)
+                .font(.system(size: 14.5, weight: .medium))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 390)
+
+            HStack(spacing: 10) {
+                Button("Cancel", action: onCancel)
+                    .buttonStyle(.bordered)
+
+                Button(role: .destructive, action: onConfirm) {
+                    Label(range.actionTitle, systemImage: "trash")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(range.accent)
+            }
+        }
+        .padding(30)
+        .frame(width: 500, height: 330)
+    }
+}
+#endif
