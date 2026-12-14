@@ -77,8 +77,93 @@ enum MemoryTrailStorage {
     }
 }
 
+final class MemoryTrailAppDelegate: NSObject, NSApplicationDelegate {
+    private var isQuitting = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard MemoryTrailApp.screenshotDemoSelection == nil else { return }
+
+        NSApplication.shared.setActivationPolicy(.regular)
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowWillClose(_:)),
+            name: NSWindow.willCloseNotification,
+            object: nil
+        )
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowDidBecomeKey(_:)),
+            name: NSWindow.didBecomeKeyNotification,
+            object: nil
+        )
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        isQuitting = true
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    @objc
+    private func windowWillClose(_ notification: Notification) {
+        guard !isQuitting,
+              let window = notification.object as? NSWindow,
+              !window.isSheet,
+              !(window is NSPanel),
+              window.styleMask.contains(.titled)
+        else {
+            return
+        }
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.isQuitting else { return }
+
+            let hasVisibleAppWindow = NSApplication.shared.windows.contains { candidate in
+                candidate.isVisible &&
+                !candidate.isSheet &&
+                !(candidate is NSPanel) &&
+                candidate.styleMask.contains(.titled)
+            }
+
+            guard !hasVisibleAppWindow else { return }
+
+            NSApplication.shared.setActivationPolicy(.accessory)
+            self.presentStillRunningNotice()
+        }
+    }
+
+    @objc
+    private func windowDidBecomeKey(_ notification: Notification) {
+        guard !isQuitting,
+              let window = notification.object as? NSWindow,
+              !window.isSheet,
+              !(window is NSPanel),
+              window.styleMask.contains(.titled)
+        else {
+            return
+        }
+
+        NSApplication.shared.setActivationPolicy(.regular)
+    }
+
+    private func presentStillRunningNotice() {
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.icon = NSApplication.shared.applicationIconImage
+        alert.messageText = "Memory Trails is still running"
+        alert.informativeText = "Activity capture continues from the menu bar even though the main window is closed. Use the Memory Trails menu-bar icon to reopen the app, pause capture, or quit completely."
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
+    }
+}
+
 @main
 struct MemoryTrailApp: App {
+    @NSApplicationDelegateAdaptor(MemoryTrailAppDelegate.self) private var appDelegate
     private let container: ModelContainer
     @State private var preferences = RecallPreferences.shared
     @State private var isLaunching = true
@@ -94,7 +179,7 @@ struct MemoryTrailApp: App {
     @AppStorage("memoryTrail.remindUpdateAfterEpoch") private var remindUpdateAfterEpoch = 0.0
     @AppStorage("memoryTrail.skippedUpdateVersion") private var skippedUpdateVersion = ""
 
-    private static let screenshotDemoSelection: SidebarItem? = {
+    static let screenshotDemoSelection: SidebarItem? = {
         guard let argument = ProcessInfo.processInfo.arguments.first(where: {
             $0.hasPrefix("--screenshot-demo=")
         }) else {
@@ -200,7 +285,7 @@ struct MemoryTrailApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: "main") {
             Group {
                 if let selection = Self.screenshotDemoSelection {
                 RootView(
@@ -329,15 +414,7 @@ struct MemoryTrailApp: App {
         }
 
         MenuBarExtra {
-            Button(preferences.capturePaused ? "Resume Capture" : "Pause Capture") {
-                preferences.capturePaused.toggle()
-            }
-            Divider()
-            Text("Your activity stays on this Mac")
-                .foregroundStyle(.secondary)
-            Button("Quit Memory Trails") {
-                NSApplication.shared.terminate(nil)
-            }
+            MemoryTrailMenuBarMenu(preferences: preferences)
         } label: {
             Image(nsImage: Self.menuBarIcon)
                 .renderingMode(.original)
@@ -2034,6 +2111,35 @@ private enum MemoryTrailScreenshotDemo {
             }
 
             try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+}
+
+
+private struct MemoryTrailMenuBarMenu: View {
+    @Environment(\.openWindow) private var openWindow
+    let preferences: RecallPreferences
+
+    var body: some View {
+        Button("Open Memory Trails") {
+            NSApplication.shared.setActivationPolicy(.regular)
+            NSApplication.shared.activate(ignoringOtherApps: true)
+            openWindow(id: "main")
+        }
+
+        Divider()
+
+        Button(preferences.capturePaused ? "Resume Capture" : "Pause Capture") {
+            preferences.capturePaused.toggle()
+        }
+
+        Divider()
+
+        Text("Your activity stays on this Mac")
+            .foregroundStyle(.secondary)
+
+        Button("Quit Memory Trails") {
+            NSApplication.shared.terminate(nil)
         }
     }
 }

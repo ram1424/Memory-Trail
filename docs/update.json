@@ -1,10 +1,13 @@
 {
   "version": "1.4",
-  "build": 10,
-  "publishedAt": "2026-11-24",
+  "build": 11,
+  "publishedAt": "2026-12-14",
   "downloadURL": "https://github.com/ram1424/Memory-Trail/releases/download/v1.4/MemoryTrails-1.4.dmg",
   "releaseURL": "https://github.com/ram1424/Memory-Trail/releases/latest",
   "highlights": [
+    "Closing the main window now keeps Memory Trails running from the menu bar while removing its Dock icon.",
+    "A close notification explains that activity capture is still running and how to reopen or quit the app.",
+    "A new optional Launch Memory Trails at login setting is available under Startup & Menu Bar.",
     "Key Takeaways and Recent Files & Documents now live in the right-side Today Summary panel.",
     "The main Today activity timeline now uses the full available center width.",
     "The in-app updater now checks the personal ram1424/Memory-Trail repository for new builds.",
@@ -12,6 +15,24 @@
     "The release workflow removes the legacy MemoryTrail-1.4.dmg asset so only the current MemoryTrails DMG remains."
   ],
   "changelog": [
+    {
+      "title": "Menu Bar Background Mode",
+      "symbol": "menubar.rectangle",
+      "items": [
+        "Closing the red window button no longer quits Memory Trails.",
+        "When the main window is closed, Memory Trails stays active in the menu bar and its Dock icon is hidden.",
+        "A message confirms that capture continues and explains how to reopen or quit.",
+        "The menu-bar menu now includes Open Memory Trails."
+      ]
+    },
+    {
+      "title": "Launch at Login",
+      "symbol": "power",
+      "items": [
+        "Added an optional Launch Memory Trails at login toggle in Settings.",
+        "The setting uses the native macOS login-item service and can be turned off at any time."
+      ]
+    },
     {
       "title": "Today Summary, Consolidated",
       "symbol": "sidebar.right",

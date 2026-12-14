@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 #if os(macOS)
 import AppKit
+import ServiceManagement
 import UniformTypeIdentifiers
 #endif
 
@@ -21,6 +22,9 @@ struct SettingsView: View {
     @State private var exportReceipt: MemoryTrailExportReceipt?
     @State private var showingStorageResult = false
     @State private var storageResultMessage = ""
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var launchAtLoginError = ""
+    @State private var showingLaunchAtLoginError = false
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some View {
@@ -266,6 +270,29 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                settingsCard("Startup & Menu Bar", systemImage: "menubar.rectangle") {
+                    Toggle(
+                        "Launch Memory Trails at login",
+                        isOn: Binding(
+                            get: { launchAtLogin },
+                            set: { setLaunchAtLogin($0) }
+                        )
+                    )
+
+                    Text("When enabled, macOS starts Memory Trails automatically after you sign in.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+
+                    Divider()
+
+                    Label(
+                        "Closing the main window keeps Memory Trails running in the menu bar and removes its icon from the Dock. Choose Quit Memory Trails from the menu-bar icon to stop it completely.",
+                        systemImage: "menubar.arrow.up.rectangle"
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+
                 settingsCard("Updates", systemImage: "arrow.triangle.2.circlepath") {
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 4) {
@@ -346,6 +373,7 @@ struct SettingsView: View {
             customExclusions = preferences.customExcludedBundleIDs
             refreshInstalledApps()
             captureCoordinator.refreshAccessibilityStatus()
+            launchAtLogin = SMAppService.mainApp.status == .enabled
         }
         .onReceive(
             Timer.publish(
@@ -385,12 +413,33 @@ struct SettingsView: View {
         } message: {
             Text(storageResultMessage)
         }
-        .sheet(isPresented: $showingClearCacheSheet) {
+        .alert("Launch at Login", isPresented: $showingLaunchAtLoginError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(launchAtLoginError)
+        }
+                .sheet(isPresented: $showingClearCacheSheet) {
             MemoryTrailClearCacheSheet {
                 preferences.resetToDefaults()
                 MacCaptureCoordinator.shared.clearRuntimeCache()
                 customExclusions = preferences.customExcludedBundleIDs
             }
+        }
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        } catch {
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+            launchAtLoginError = error.localizedDescription
+            showingLaunchAtLoginError = true
         }
     }
 
