@@ -1,20 +1,24 @@
 {
-  "version": "1.4",
-  "build": 11,
+  "version": "1.5",
+  "build": 1,
   "publishedAt": "2026-12-14",
-  "downloadURL": "https://github.com/ram1424/Memory-Trail/releases/download/v1.4/MemoryTrails-1.4.dmg",
+  "downloadURL": "https://github.com/ram1424/Memory-Trail/releases/download/v1.5/MemoryTrails-1.5.dmg",
   "releaseURL": "https://github.com/ram1424/Memory-Trail/releases/latest",
   "highlights": [
-    "Closing the main window now keeps Memory Trails running from the menu bar while removing its Dock icon.",
-    "A close notification explains that activity capture is still running and how to reopen or quit the app.",
-    "A new optional Launch Memory Trails at login setting is available under Startup & Menu Bar.",
-    "Key Takeaways and Recent Files & Documents now live in the right-side Today Summary panel.",
-    "The main Today activity timeline now uses the full available center width.",
-    "The in-app updater now checks the personal ram1424/Memory-Trail repository for new builds.",
-    "Update Now downloads the latest MemoryTrails DMG from the personal repository and installs it in-app.",
-    "The release workflow removes the legacy MemoryTrail-1.4.dmg asset so only the current MemoryTrails DMG remains."
+    "Memory Trails 1.5 keeps running from the menu bar after the main window closes.",
+    "The Dock icon is hidden while Memory Trails is running only in the menu bar.",
+    "A close notification confirms that activity capture continues and explains how to reopen or quit.",
+    "Launch at Login is now available as an optional macOS setting.",
+    "Key Takeaways and Recent Files & Documents now live in the right-side Today Summary panel."
   ],
   "changelog": [
+    {
+      "title": "Memory Trails 1.5",
+      "symbol": "sparkles",
+      "items": [
+        "Promotes the latest menu-bar background mode, Launch at Login, and Today Summary layout improvements into the 1.5 release."
+      ]
+    },
     {
       "title": "Menu Bar Background Mode",
       "symbol": "menubar.rectangle",

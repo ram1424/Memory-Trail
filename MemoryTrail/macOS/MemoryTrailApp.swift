@@ -441,8 +441,8 @@ struct MemoryTrailApp: App {
     private static var currentChangelog: MemoryTrailChangelog {
         MemoryTrailChangelog(
             version: displayVersion,
-            headline: "What’s New in Memory Trails 1.4",
-            summary: "Version \(appVersion) focuses on more reliable Outlook capture, a clearer timeline, more useful search results, and a cleaner overall experience — while keeping your activity private and local.",
+            headline: "What’s New in Memory Trails 1.5",
+            summary: "Version \(appVersion) adds menu-bar background mode, Launch at Login, and a more consolidated Today experience — while keeping your activity private and local.",
             sections: [
                 MemoryTrailChangeSection(
                     title: "Memory Trails",
